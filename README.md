@@ -1,24 +1,20 @@
 # VeloLab
 
-VeloLab est un projet personnel autour du cyclisme et de l'analyse de la performance.
+| Français | English |
+|---|---|
+| **VeloLab** est un projet personnel consacré au cyclisme et à l'analyse de la performance. | **VeloLab** is a personal project focused on cycling and performance analysis. |
+| L'objectif est de créer un outil qui aide les cyclistes à mieux comprendre leur entraînement, suivre leur progression et analyser leurs données. | The goal is to build a tool that helps cyclists understand their training, track their progress and analyse their data. |
+| Le projet est encore en développement et sera amélioré au fil du temps. | The project is still in development and will continue to improve over time. |
 
-L'objectif est de développer un outil permettant aux cyclistes de mieux comprendre leur entraînement, de suivre leur progression et d'analyser leurs données.
+## Tester VeloLab / Try VeloLab
 
-Le projet est développé avec l'aide de Claude et évolue régulièrement avec de nouvelles idées et améliorations.
+| Français | English |
+|---|---|
+| Je recherche des cyclistes volontaires pour tester VeloLab. Pour participer, exportez vos données depuis Strava et utilisez-les dans le projet. | I am looking for cyclists who would like to test VeloLab. To take part, export your data from Strava and use it in the project. |
 
-## Structure du dépôt
+## Versions / Versions
 
-- `versions/archives/` : archives ZIP originales des différentes sauvegardes du projet.
-- `docs/historique.md` : inventaire des archives et état de leur vérification.
-
-Les archives ont été conservées telles quelles. Leur contenu doit encore être comparé avant de déterminer quelle version est la plus récente et la plus complète.
-
-## Tester VeloLab
-
-Je recherche des cyclistes volontaires pour tester le projet. Pour cela, il suffit d'exporter ses données depuis Strava afin de pouvoir les utiliser dans VeloLab.
-
-## Vos retours
-
-Vos retours, remarques et suggestions sont les bienvenus pour m'aider à améliorer le projet.
-
-VeloLab est encore en développement et continue d'évoluer.
+| Français | English |
+|---|---|
+| Les différentes versions du projet sont disponibles dans le dossier **`versions/`**. | The different versions of the project are available in the **`versions/`** folder. |
+| Vos retours et suggestions sont les bienvenus. | Feedback and suggestions are welcome. |
