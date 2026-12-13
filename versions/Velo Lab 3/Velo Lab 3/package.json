@@ -1,3 +1,0 @@
-{"name":"velolab3","version":"3.0.0","description":"VéloLab.3 : analyse de performance cycliste et rétrospectives My Flex Wrapped","main":"main.js","scripts":{"start":"electron .","dist":"electron-builder --win"},
-"devDependencies":{"electron":"^33.0.0","electron-builder":"^25.0.0"},
-"build":{"appId":"local.velolab3","productName":"VéloLab.3","files":["index.html","app.js","app2.js","app3.js","core.js","trace.js","calc.js","coach.js","wrapped.js","main.js","lib/**"],"win":{"target":["nsis","portable"]},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}}}

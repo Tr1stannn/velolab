@@ -1,3 +1,0 @@
-{"name":"velolab2","version":"2.0.0","description":"VéloLab.2 : analyse de performance cycliste à partir d'un export Strava","main":"main.js","scripts":{"start":"electron .","dist":"electron-builder --win"},
-"devDependencies":{"electron":"^33.0.0","electron-builder":"^25.0.0"},
-"build":{"appId":"local.velolab2","productName":"VéloLab.2","files":["index.html","app.js","core.js","trace.js","calc.js","coach.js","main.js","lib/**"],"win":{"target":["nsis","portable"]},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}}}
