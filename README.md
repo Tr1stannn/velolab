@@ -2,19 +2,14 @@
 
 | Français | English |
 |---|---|
-| **VeloLab** est un projet personnel consacré au cyclisme et à l'analyse de la performance. | **VeloLab** is a personal project focused on cycling and performance analysis. |
-| L'objectif est de créer un outil qui aide les cyclistes à mieux comprendre leur entraînement, suivre leur progression et analyser leurs données. | The goal is to build a tool that helps cyclists understand their training, track their progress and analyse their data. |
-| Le projet est encore en développement et sera amélioré au fil du temps. | The project is still in development and will continue to improve over time. |
+| **VeloLab** est un projet qui propose des outils gratuits pour analyser les données de performance des cyclistes, en complément de Strava. | **VeloLab** is a project offering free tools to analyse cyclists' performance data, as a complement to Strava. |
+| L'objectif est d'aider les cyclistes à mieux comprendre leur entraînement et leur progression grâce à l'analyse de leurs données. | The goal is to help cyclists better understand their training and progress through data analysis. |
+| Le projet est en développement et de nouvelles fonctionnalités seront ajoutées au fil du temps. | The project is under development, and new features will be added over time. |
 
 ## Tester VeloLab / Try VeloLab
 
 | Français | English |
 |---|---|
-| Je recherche des cyclistes volontaires pour tester VeloLab. Pour participer, exportez vos données depuis Strava et utilisez-les dans le projet. | I am looking for cyclists who would like to test VeloLab. To take part, export your data from Strava and use it in the project. |
-
-## Versions / Versions
-
-| Français | English |
-|---|---|
-| Les différentes versions du projet sont disponibles dans le dossier **`versions/`**. | The different versions of the project are available in the **`versions/`** folder. |
+| Pour utiliser VeloLab, exportez vos données depuis Strava puis importez-les dans l'application. | To use VeloLab, export your data from Strava and then import it into the application. |
+| Les différentes versions sont disponibles dans le dossier **versions/**. | The different versions are available in the **versions/** folder. |
 | Vos retours et suggestions sont les bienvenus. | Feedback and suggestions are welcome. |
