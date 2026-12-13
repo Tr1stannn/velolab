@@ -2,6 +2,8 @@ name: Extraire les versions VeloLab
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: write
