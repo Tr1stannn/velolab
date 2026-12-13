@@ -1,0 +1,3 @@
+{"name":"velolab4","version":"4.0.0","description":"VéloLab.4 : analyse cycliste, My Flex Wrapped, tableau de bord personnalisable","main":"main.js","scripts":{"start":"electron .","dist":"electron-builder --win"},
+"devDependencies":{"electron":"^33.0.0","electron-builder":"^25.0.0"},
+"build":{"appId":"local.velolab4","productName":"VéloLab.4","files":["index.html","app.js","app2.js","app3.js","app4.js","core.js","trace.js","calc.js","coach.js","wrapped.js","main.js","lib/**"],"win":{"target":["nsis","portable"]},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}}}

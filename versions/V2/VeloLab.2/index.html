@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>VéloLab.2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--side:#0a1110;--bg:#0e1513;--card:#15201c;--card2:#1b2924;--ink:#e6eeea;--mute:#8da39a;--line:#263530;--a:#3ccfb5;--b:#ff9248;--c:#7c97ff;--d:#ff6b9b;--e:#ffd166;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;display:flex;font:14px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+nav{width:224px;background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:1px;flex:none;overflow:auto}
+nav h1{font-size:18px;margin:2px 8px 10px;font-weight:700;letter-spacing:-.01em}nav h1 small{color:var(--a);font-size:12px;font-weight:600}
+nav .g{font-size:10.5px;letter-spacing:.09em;color:#5d726a;margin:12px 10px 3px;text-transform:uppercase}
+nav button{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;display:flex;gap:10px;color:#b9cbc3;transition:background .15s}
+nav button:hover{background:#17231f}nav button.on{background:#143a33;color:#fff;box-shadow:inset 3px 0 0 var(--a)}nav button:focus-visible{outline:2px solid var(--a)}
+nav small.c{margin-top:auto;padding:10px 8px 0;color:#5d726a}
+main{flex:1;overflow:auto;padding:20px 26px 48px;min-width:0}
+h2{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}h2+.sub{margin-top:0}.sub{color:var(--mute);margin-bottom:14px;font-size:13px}h3{margin:0 0 6px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:132px;flex:1}.k b{display:block;font-size:22px;letter-spacing:-.02em}.k span{color:var(--mute);font-size:12px}
+.tag{font-size:10px;padding:1px 6px;border-radius:99px;margin-left:5px;vertical-align:middle;font-weight:600}.tag.m{background:#143a33;color:var(--a)}.tag.e{background:#3d2f10;color:var(--e)}.tag.c{background:#1f2750;color:var(--c)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0;position:relative}
+.cv{height:260px;position:relative}.cw{display:flex;gap:12px;flex-wrap:wrap}.cw>.cv{flex:1 1 380px;min-width:0}
+.coach{flex:0 1 250px;min-width:210px;background:linear-gradient(160deg,#143a33,#15201c);border:1px solid #1e5247;border-radius:10px;padding:10px 12px;align-self:flex-start;font-size:13px}
+.coach b.t{font-size:11px;letter-spacing:.06em;color:var(--a);text-transform:uppercase}.coach p{margin:5px 0 0}.coach .ex{color:#b4c8bf;font-size:12.5px}.coach i{font-style:normal;font-size:10px;background:#3d2f10;color:var(--e);padding:1px 6px;border-radius:99px;float:right}
+select,input,textarea{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink)}input[type=color]{padding:0;width:34px;height:30px}input[type=checkbox]{width:auto}
+.b{display:inline-block;font:inherit;padding:7px 13px;border:0;border-radius:8px;background:var(--a);color:#06231d;font-weight:600;cursor:pointer}.b.s{background:var(--card2);color:var(--ink);border:1px solid var(--line)}.b.x{background:#3a1a24;color:#ff9db7}button.px{all:unset;cursor:pointer;float:right;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,td.l,th.l{text-align:left}th{cursor:pointer;color:var(--mute);position:sticky;top:0;background:var(--card);font-weight:600}tr.cl:hover td{background:#1b2924;cursor:pointer}
+.sc{overflow:auto;max-height:68vh}.bar{height:9px;background:#0f1815;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),#7be7d3)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{all:unset;cursor:pointer;padding:5px 12px;color:var(--mute)}.seg button.on{background:#143a33;color:#fff}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px;overflow:auto;padding-bottom:6px}.cal i{width:13px;height:13px;border-radius:3px;background:#1b2924}
+.drop{border:2px dashed #2b5f54;border-radius:16px;padding:34px;text-align:center;background:var(--card)}.err{color:#ff8da5}.ok{color:var(--a)}pre{white-space:pre-wrap;font:inherit;background:var(--card2);border-radius:8px;padding:10px;margin:8px 0}
+.tut{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:6px 0 16px}.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;position:relative}
+.st .n{width:26px;height:26px;border-radius:50%;background:var(--a);color:#06231d;font-weight:700;display:grid;place-items:center;margin:0 auto 8px}.st .ic{font-size:34px}.st b{display:block;margin:4px 0}.st span{color:var(--mute);font-size:12.5px}
+.st:not(:last-child)::after{content:'›';position:absolute;right:-11px;top:42%;color:var(--a);font-size:22px}.st.go{border-color:var(--a);box-shadow:0 0 0 3px #143a33}.arr{font-size:30px;color:var(--a);animation:bn 1.2s infinite}@keyframes bn{50%{transform:translateY(5px)}}
+@media(max-width:760px){nav{width:54px}nav button span,nav h1,nav .g,nav small.c{display:none}main{padding:14px}}
+@media(prefers-reduced-motion:reduce){.arr{animation:none}}
+</style></head><body>
+<nav><h1>🚴 VéloLab<small>.2</small></h1><div id="nv" style="display:contents"></div><small class="c" id="cnt"></small></nav>
+<main id="m"></main>
+<script src="lib/chart.umd.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';s.onload=function(){window.boot&&boot()};document.head.appendChild(s)"></script>
+<script src="core.js"></script><script src="trace.js"></script><script src="calc.js"></script><script src="coach.js"></script><script src="app.js"></script>
+</body></html>

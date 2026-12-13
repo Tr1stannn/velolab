@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>VéloLab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--side:#12201c;--bg:#f2f5f4;--card:#fff;--ink:#14201c;--mute:#62726b;--line:#dde4e1;--a:#0b7a6b;--b:#e8590c;--c:#3b5bdb;--d:#c2255c}
+*{box-sizing:border-box}body{margin:0;display:flex;height:100vh;font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+nav{width:210px;background:var(--side);color:#cfe0da;padding:16px 10px;display:flex;flex-direction:column;gap:2px;flex:none}
+nav h1{font-size:19px;color:#fff;margin:0 8px 14px;font-weight:700}nav button{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;display:flex;gap:10px}
+nav button:hover{background:#1d332d}nav button.on{background:var(--a);color:#fff}nav button:focus-visible{outline:2px solid #fff}
+nav small{margin-top:auto;padding:8px;color:#7f968e}
+main{flex:1;overflow:auto;padding:20px 24px 40px}h2{margin:0 0 4px;font-size:22px}.sub{color:var(--mute);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center}
+.k{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:130px;flex:1}.k b{display:block;font-size:22px}.k span{color:var(--mute);font-size:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.cv{height:260px;position:relative}.card h3{margin:0 0 6px;font-size:14px}
+select,input,button.b{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}button.b{background:var(--a);color:#fff;border:0;cursor:pointer}button.b.s{background:#fff;color:var(--ink);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,td.l{text-align:left}th{cursor:pointer;color:var(--mute);position:sticky;top:0;background:#fff}
+.sc{overflow:auto;max-height:70vh}.drop{border:2px dashed var(--a);border-radius:14px;padding:40px;text-align:center;background:#fff}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px;overflow:auto;padding-bottom:6px}.cal i{width:13px;height:13px;border-radius:3px;background:#e6ecea}
+pre{white-space:pre-wrap;font:inherit;background:#f6f9f8;border-radius:8px;padding:10px;margin:8px 0}.err{color:#b42318}
+@media(max-width:700px){nav{width:56px}nav button span,nav h1,nav small{display:none}}
+</style></head><body>
+<nav><h1>🚴 VéloLab</h1><div id="nv" style="display:contents"></div><small id="cnt"></small></nav>
+<main id="m"></main>
+<script src="lib/chart.umd.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';s.onload=function(){go()};document.head.appendChild(s)"></script>
+<script src="core.js"></script>
+<script>
+const C=Core,$=id=>document.getElementById(id),F=(x,d=0)=>x==null||isNaN(x)?'–':x.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const KEY='velolab.rides.v1';let rides=[],tab='home',charts=[],sortK='d',sortD=-1;
+try{rides=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rides))}catch(e){alert('Sauvegarde impossible : '+e.message)}};
+const TABS=[['home','🏠','Tableau de bord'],['acts','📋','Activités'],['chart','📈','Graphiques'],['rec','🏆','Records'],['cal','📅','Calendrier'],['ai','✨','Bilans & questions'],['imp','📥','Import / Export']];
+$('nv').innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');
+$('nv').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;go()}};
+const M={km:'Distance (km)',dp:'Dénivelé + (m)',min:'Durée (min)',v:'Vitesse moy. (km/h)',vmax:'Vitesse max (km/h)',p:'Puissance moy. (W)',np:'Puissance pond. (W)',hr:'FC moy. (bpm)',hrmax:'FC max (bpm)',cad:'Cadence (tr/min)',kcal:'Calories',amax:'Altitude max (m)',amin:'Altitude min (m)'};
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function mk(id,type,data,o={}){const c=new Chart($(id),{type,data,options:Object.assign({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:data.datasets.length>1}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0}},y:{beginAtZero:o.zero!==false}}},o.o||{})});charts.push(c)}
+function by(rs,g){const m={};rs.forEach(r=>{const k=g=='y'?r.d.slice(0,4):g=='m'?r.d.slice(0,7):wk(r.d);(m[k]??=[]).push(r)});const ks=Object.keys(m).sort();return[ks,ks.map(k=>m[k])]}
+function wk(d){const t=new Date(d+'T00:00');t.setDate(t.getDate()-(t.getDay()+6)%7);return t.toISOString().slice(0,10)}
+const has=k=>rides.some(r=>r[k]!=null);
+function filt(y,t){return rides.filter(r=>(!y||y=='all'||r.d.startsWith(y))&&(!t||t=='all'||String(r.virt)==t))}
+const yrs=()=>[...new Set(rides.map(r=>r.d.slice(0,4)))];
+const sel=(id,opts,v)=>`<select id="${id}">${opts.map(o=>`<option value="${o[0]}"${o[0]==v?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+const kpi=(a,b)=>`<div class="k"><b>${a}</b><span>${b}</span></div>`;
+function go(){
+  charts.forEach(c=>c.destroy());charts=[];
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
+  $('cnt').textContent=rides.length+' sorties en base';
+  if(!rides.length&&tab!='imp')tab='imp';
+  ({home:vHome,acts:vActs,chart:vChart,rec:vRec,cal:vCal,ai:vAi,imp:vImp})[tab]();
+}
+function vHome(){
+  const ys=yrs();$('m').innerHTML=`<h2>Tableau de bord</h2><div class="sub">Vue d’ensemble de tes sorties à vélo</div><div class="row">${sel('fy',[['all','Toutes les années'],...ys.slice().reverse().map(y=>[y,y])],'all')}${sel('ft',[['all','Toutes les sorties'],['0','Extérieur'],['1','Virtuel / home-trainer']],'all')}</div><div class="row" id="ks"></div><div class="g"><div class="card"><h3>Distance par mois (km)</h3><div class="cv"><canvas id="c1"></canvas></div></div><div class="card"><h3>Dénivelé par mois (m)</h3><div class="cv"><canvas id="c2"></canvas></div></div><div class="card"><h3>Vitesse moyenne par mois (km/h)</h3><div class="cv"><canvas id="c3"></canvas></div></div><div class="card"><h3>Puissance par mois (W)</h3><div class="cv"><canvas id="c4"></canvas></div></div><div class="card"><h3>FC moyenne par mois (bpm)</h3><div class="cv"><canvas id="c5"></canvas></div></div><div class="card"><h3>Sorties par tranche de distance</h3><div class="cv"><canvas id="c6"></canvas></div></div></div>`;
+  const draw=()=>{charts.forEach(c=>c.destroy());charts=[];const rs=filt($('fy').value,$('ft').value),mn=C.sum(rs.map(r=>r.min)),km=C.sum(rs.map(r=>r.km));
+    $('ks').innerHTML=kpi(F(rs.length),'sorties')+kpi(F(km)+' km','distance')+kpi(F(km/(rs.length||1),1)+' km','distance moyenne')+kpi(F(C.sum(rs.map(r=>r.dp)))+' m','dénivelé +')+kpi(F(mn/60)+' h','durée')+kpi(F(mn?km/(mn/60):null,1)+' km/h','vitesse moy.')+kpi(F(C.avg(rs.map(r=>r.p)))+' W','puissance moy.')+kpi(F(C.avg(rs.map(r=>r.hr)))+' bpm','FC moy.')+kpi(F(C.sum(rs.map(r=>r.kcal)))+' kcal','calories');
+    const[ks,gs]=by(rs,'m'),L=ks.map(k=>k.slice(5)+'/'+k.slice(2,4)),ln=(id,f,c,n)=>mk(id,'line',{labels:L,datasets:[{label:n,data:gs.map(f),borderColor:c,backgroundColor:c,tension:.25,pointRadius:2,spanGaps:true}]},{zero:false});
+    mk('c1','bar',{labels:L,datasets:[{data:gs.map(g=>Math.round(C.sum(g.map(r=>r.km)))),backgroundColor:'#0b7a6b'}]});
+    mk('c2','bar',{labels:L,datasets:[{data:gs.map(g=>Math.round(C.sum(g.map(r=>r.dp)))),backgroundColor:'#e8590c'}]});
+    ln('c3',g=>C.avg(g.map(r=>r.v)),'#0b7a6b','km/h');
+    mk('c4','line',{labels:L,datasets:[['p','Moyenne','#e8590c'],['np','Pondérée','#3b5bdb']].map(s=>({label:s[1],data:gs.map(g=>C.avg(g.map(r=>r[s[0]]))),borderColor:s[2],backgroundColor:s[2],tension:.25,pointRadius:2,spanGaps:true}))},{zero:false});
+    ln('c5',g=>C.avg(g.map(r=>r.hr)),'#c2255c','bpm');
+    const b=[0,20,40,60,80,100,150,1e9],bl=['<20','20-40','40-60','60-80','80-100','100-150','150+'];
+    mk('c6','bar',{labels:bl,datasets:[{data:bl.map((_,i)=>rs.filter(r=>r.km>=b[i]&&r.km<b[i+1]).length),backgroundColor:'#3b5bdb'}]})};
+  $('fy').onchange=$('ft').onchange=draw;draw();
+}
+function vActs(){
+  $('m').innerHTML=`<h2>Activités</h2><div class="sub">Clique sur une colonne pour trier. Les valeurs absentes restent vides.</div><div class="row"><input id="q" placeholder="Rechercher un nom ou une date…" style="width:280px"></div><div class="card sc"><table id="t"></table></div>`;
+  const ks=['d','name','km','dp','min','v','vmax','p','np','hr','hrmax','cad','kcal','amax'];
+  const draw=()=>{const q=$('q').value.toLowerCase();let rs=rides.filter(r=>!q||(r.name+r.d).toLowerCase().includes(q));
+    rs=rs.slice().sort((a,b)=>{const x=a[sortK],y=b[sortK];return x==null?1:y==null?-1:(x>y?1:x<y?-1:0)*sortD});
+    $('t').innerHTML='<tr>'+ks.map(k=>`<th data-k="${k}">${k=='d'?'Date':k=='name'?'Nom':M[k]}</th>`).join('')+'</tr>'+rs.slice(0,300).map(r=>'<tr>'+ks.map(k=>k=='d'?`<td>${r.d.split('-').reverse().join('/')}</td>`:k=='name'?`<td class="l">${esc(r.name)}${r.virt?' 🏠':''}</td>`:`<td>${F(r[k],k=='km'||k=='v'||k=='vmax'?1:0)}</td>`).join('')+'</tr>').join('')+(rs.length>300?`<tr><td colspan="${ks.length}" class="l">${rs.length-300} autres sorties : affine la recherche.</td></tr>`:'')};
+  $('t').onclick=e=>{const k=e.target.dataset.k;if(k){sortD=sortK==k?-sortD:-1;sortK=k;draw()}};$('q').oninput=draw;draw();
+}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function vChart(){
+  const nk=Object.keys(M).filter(has),o=nk.map(k=>[k,M[k]]);
+  $('m').innerHTML=`<h2>Graphiques libres</h2><div class="sub">Choisis les axes, la période et le type de graphique.</div><div class="row">${sel('ty',[['sc','Nuage de points'],['ln','Courbe par période'],['br','Barres par période'],['hi','Histogramme']],'sc')}<span>X</span>${sel('gx',o,'v')}<span>Y</span>${sel('gy',o,has('p')?'p':'km')}<span>Période</span>${sel('gp',[['w','Semaine'],['m','Mois'],['y','Année']],'m')}${sel('ga',[['avg','Moyenne'],['sum','Somme'],['max','Maximum']],'avg')}</div><div class="row">${sel('fy',[['all','Toutes les années'],...yrs().reverse().map(y=>[y,y])],'all')}${sel('ft',[['all','Toutes les sorties'],['0','Extérieur'],['1','Virtuel']],'all')}<span>Du</span><input type="date" id="d1"><span>au</span><input type="date" id="d2"></div><div class="card"><div class="cv" style="height:430px"><canvas id="cc"></canvas></div><div id="nt" class="sub"></div></div>`;
+  const draw=()=>{charts.forEach(c=>c.destroy());charts=[];const t=$('ty').value,x=$('gx').value,y=$('gy').value;
+    let rs=filt($('fy').value,$('ft').value).filter(r=>(!$('d1').value||r.d>=$('d1').value)&&(!$('d2').value||r.d<=$('d2').value));
+    const ag=$('ga').value,fn=g=>{const v=g.map(r=>r[y]).filter(z=>z!=null);return!v.length?null:ag=='sum'?C.sum(v):ag=='max'?Math.max(...v):C.avg(v)};
+    if(t=='sc'){const p=rs.filter(r=>r[x]!=null&&r[y]!=null);$('nt').textContent=p.length+' sorties tracées sur '+rs.length+' (les autres n’ont pas les deux données).';
+      mk('cc','scatter',{datasets:[{label:M[y]+' selon '+M[x],data:p.map(r=>({x:r[x],y:r[y]})),backgroundColor:'#0b7a6b88',pointRadius:4}]},{zero:false,o:{plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:M[x]}},y:{title:{display:true,text:M[y]}}}}})}
+    else if(t=='hi'){const v=rs.map(r=>r[x]).filter(z=>z!=null);if(!v.length){$('nt').textContent='Aucune donnée.';return}const mn=Math.min(...v),mx=Math.max(...v),n=20,w=(mx-mn)/n||1,c=Array(n).fill(0);v.forEach(z=>c[Math.min(n-1,Math.floor((z-mn)/w))]++);$('nt').textContent=v.length+' sorties avec cette donnée.';
+      mk('cc','bar',{labels:c.map((_,i)=>F(mn+i*w,1)),datasets:[{label:'sorties',data:c,backgroundColor:'#3b5bdb'}]})}
+    else{const[ks,gs]=by(rs,$('gp').value);$('nt').textContent='Les périodes sans donnée sont laissées vides.';
+      mk('cc',t=='ln'?'line':'bar',{labels:ks,datasets:[{label:M[y]+' ('+$('ga').selectedOptions[0].text.toLowerCase()+')',data:gs.map(fn),borderColor:'#e8590c',backgroundColor:t=='ln'?'#e8590c':'#e8590caa',tension:.25,spanGaps:true,pointRadius:2}]},{zero:t!='ln'})}};
+  document.querySelectorAll('#m select,#m input').forEach(e=>e.onchange=draw);draw();
+}
+function vRec(){
+  const defs=[['Plus longue distance','km',1,'km'],['Plus gros dénivelé','dp',0,'m'],['Plus longue durée','min',0,'min'],['Vitesse moy. max (≥ 30 km)','v',1,'km/h',r=>r.km>=30],['Vitesse max','vmax',1,'km/h'],['Puissance moy. max (≥ 1 h)','p',0,'W',r=>r.min>=60],['Puissance pond. max (≥ 1 h)','np',0,'W',r=>r.min>=60],['FC moy. max','hr',0,'bpm'],['Altitude max','amax',0,'m'],['Calories max','kcal',0,'kcal']];
+  const best=(rs,d)=>rs.filter(r=>r[d[1]]!=null&&(!d[4]||d[4](r))).reduce((b,r)=>!b||r[d[1]]>b[d[1]]?r:b,null),ys=yrs();
+  const worst=(k,f)=>rides.filter(r=>r[k]!=null&&f(r)).reduce((b,r)=>!b||r[k]<b[k]?r:b,null);
+  const w1=worst('v',r=>r.km>=20&&!r.virt),w2=worst('km',()=>1);
+  $('m').innerHTML=`<h2>Records</h2><div class="sub">Records personnels, puis comparaison année par année.</div><div class="card sc"><table><tr><th>Record</th><th>Valeur</th><th>Date</th><th style="text-align:left">Sortie</th></tr>${defs.map(d=>{const b=best(rides,d);return b?`<tr><td>${d[0]}</td><td><b>${F(b[d[1]],d[2])} ${d[3]}</b></td><td>${b.d.split('-').reverse().join('/')}</td><td class="l">${esc(b.name)}</td></tr>`:''}).join('')}
+  ${w1?`<tr><td>Sortie la plus lente (≥ 20 km, extérieur)</td><td><b>${F(w1.v,1)} km/h</b></td><td>${w1.d.split('-').reverse().join('/')}</td><td class="l">${esc(w1.name)}</td></tr>`:''}${w2?`<tr><td>Sortie la plus courte</td><td><b>${F(w2.km,1)} km</b></td><td>${w2.d.split('-').reverse().join('/')}</td><td class="l">${esc(w2.name)}</td></tr>`:''}</table></div>
+  <h2 style="margin-top:18px;font-size:17px">Comparaison par année</h2><div class="card sc"><table><tr><th>Record</th>${ys.map(y=>`<th>${y}</th>`).join('')}</tr>${defs.map(d=>`<tr><td>${d[0]}</td>${ys.map(y=>{const b=best(rides.filter(r=>r.d.startsWith(y)),d);return`<td>${b?F(b[d[1]],d[2]):'–'}</td>`}).join('')}</tr>`).join('')}
+  <tr><td>Distance totale (km)</td>${ys.map(y=>`<td>${F(C.sum(rides.filter(r=>r.d.startsWith(y)).map(r=>r.km)))}</td>`).join('')}</tr><tr><td>Sorties</td>${ys.map(y=>`<td>${rides.filter(r=>r.d.startsWith(y)).length}</td>`).join('')}</tr></table></div>`;
+}
+function vCal(){
+  const ys=yrs().reverse();$('m').innerHTML=`<h2>Calendrier</h2><div class="sub">Un carré par jour, plus foncé selon les kilomètres. Survole pour le détail.</div>`+ys.map(y=>{
+    const mp={};rides.filter(r=>r.d.startsWith(y)).forEach(r=>mp[r.d]=(mp[r.d]||0)+r.km);const d0=new Date(y+'-01-01T12:00'),pad=(d0.getDay()+6)%7;let h='<i style="visibility:hidden"></i>'.repeat(pad);
+    for(let d=new Date(d0);d.getFullYear()==+y;d.setDate(d.getDate()+1)){const k=d.toISOString().slice(0,10),v=mp[k];h+=`<i title="${k}${v?' : '+F(v,1)+' km':''}" ${v?`style="background:rgba(11,122,107,${Math.min(1,.25+v/120)})"`:''}></i>`}
+    return`<div class="card" style="margin-bottom:10px"><h3>${y} · ${F(Object.keys(mp).length)} jours roulés, ${F(C.sum(Object.values(mp)))} km</h3><div class="cal">${h}</div></div>`}).join('');
+}
+function vAi(){
+  const end=rides[rides.length-1].d,an=C.anomalies(rides).slice(0,6);
+  $('m').innerHTML=`<h2>Bilans & questions</h2><div class="sub">Analyses calculées localement sur tes données, sans service externe. Si une donnée manque, c’est indiqué.</div><div class="row">${sel('bp',[['7','Semaine'],['30','Mois'],['365','Année']],'30')}<button class="b" id="bb">Générer le bilan</button></div><pre id="bo">Choisis une période puis clique sur « Générer le bilan ». Le bilan se termine à ta dernière sortie (${end.split('-').reverse().join('/')}).</pre>
+  <div class="row"><input id="q" style="flex:1;min-width:260px" placeholder="Ex : Comment a évolué ma puissance sur les 3 derniers mois ?"><button class="b" id="qb">Demander</button></div><pre id="qo">Questions comprises : puissance, vitesse, FC, cadence, distance, dénivelé, calories, avec une durée (« 3 derniers mois », « semaine », « année »).</pre>
+  <div class="card"><h3>Sorties inhabituelles</h3>${an.length?'<table>'+an.map(a=>`<tr><td>${a.r.d.split('-').reverse().join('/')}</td><td class="l">${esc(a.r.name)}</td><td class="l">${M[a.k]} : ${F(a.r[a.k],1)} (${a.z>0?'très au-dessus':'très en dessous'} de ta moyenne)</td></tr>`).join('')+'</table>':'Aucune sortie vraiment atypique détectée.'}</div>`;
+  const lab={7:'les 7 derniers jours',30:'les 30 derniers jours',365:'les 12 derniers mois'};
+  $('bb').onclick=()=>$('bo').textContent=C.compare(rides,+$('bp').value,end,lab[$('bp').value]);
+  const q=()=>$('qo').textContent=C.ask(rides,$('q').value,end);$('qb').onclick=q;$('q').onkeydown=e=>{if(e.key=='Enter')q()};
+}
+function vImp(){
+  $('m').innerHTML=`<h2>Import / Export</h2><div class="sub">Importe activities.csv (export Strava, en français ou en anglais). Plusieurs imports sont possibles : les doublons sont ignorés.</div><div class="drop" id="dz"><p><b>Glisse activities.csv ici</b> ou</p><input type="file" id="f" accept=".csv,text/csv"></div><div id="res"></div>
+  <div class="row" style="margin-top:14px"><button class="b s" id="e1">Exporter mes sorties (CSV)</button><button class="b s" id="e2">Exporter un bilan annuel (CSV)</button><button class="b s" id="cl">Effacer les données</button></div><div class="sub">${rides.length} sorties enregistrées sur cet ordinateur. Rien n’est envoyé sur Internet.</div>`;
+  const read=f=>{if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const o=C.importCSV(fr.result);let h='';
+      if(o.rides.length){const m=C.merge(rides,o.rides);rides=m.rides;save();h+=`<p><b>${m.added} nouvelles sorties ajoutées</b>, ${m.dup} déjà présentes ignorées, ${o.skipped} activités non cyclistes ou vides ignorées.</p>`}
+      if(o.errors.length)h+=`<p class="err">${o.errors.length} problème(s) :<br>${o.errors.slice(0,10).map(esc).join('<br>')}</p>`;
+      $('res').innerHTML=h;$('cnt').textContent=rides.length+' sorties en base';if(o.rides.length)$('res').insertAdjacentHTML('beforeend','<button class="b" id="gh">Voir le tableau de bord</button>'),$('gh').onclick=()=>{tab='home';go()}}catch(e){$('res').innerHTML='<p class="err">Erreur : '+esc(e.message)+'</p>'}};fr.readAsText(f)};
+  $('f').onchange=e=>read(e.target.files[0]);$('dz').ondragover=e=>e.preventDefault();$('dz').ondrop=e=>{e.preventDefault();read(e.dataTransfer.files[0])};
+  const dl=(n,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+t],{type:'text/csv'}));a.download=n;a.click()};
+  const ks=Object.keys(M);
+  $('e1').onclick=()=>rides.length&&dl('velolab-sorties.csv',['date;nom;'+ks.join(';'),...rides.map(r=>[r.d,'"'+r.name.replace(/"/g,'""')+'"',...ks.map(k=>r[k]==null?'':String(r[k]).replace('.',','))].join(';'))].join('\n'));
+  $('e2').onclick=()=>rides.length&&dl('velolab-bilan-annuel.csv',['annee;sorties;km;dplus_m;heures;vitesse_moy;puissance_moy;fc_moy',...yrs().map(y=>{const x=rides.filter(r=>r.d.startsWith(y)),m=C.sum(x.map(r=>r.min)),k=C.sum(x.map(r=>r.km));return[y,x.length,k.toFixed(0),C.sum(x.map(r=>r.dp)).toFixed(0),(m/60).toFixed(0),(m?k/(m/60):0).toFixed(1),C.avg(x.map(r=>r.p))?.toFixed(0)??'',C.avg(x.map(r=>r.hr))?.toFixed(0)??''].join(';')})].join('\n'));
+  $('cl').onclick=()=>{if(confirm('Effacer toutes les sorties enregistrées ?')){rides=[];save();go()}};
+}
+window.addEventListener('load',()=>{if(typeof Chart!='undefined')go()});
+</script></body></html>
